@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Charan's IPL 2027 Auction Room</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.intro{padding:44px 0 26px;display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:end;border-bottom:1px solid var(--line)}
+.intro h1{font-size:clamp(42px,5.6vw,76px);font-weight:800}
+.intro p{margin:0;font-size:16px;color:#3b362d;max-width:520px}
+.when{margin-top:14px;display:inline-block;border:2px solid var(--ink);padding:6px 12px;font-weight:700;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:30px 0 10px}
+.tile{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:2px solid var(--ink);transition:transform .12s,box-shadow .12s}
+.tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.tile .top{background:var(--c);color:var(--on);padding:14px 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile .code{font-family:var(--display);font-weight:800;font-size:44px;line-height:.9;letter-spacing:.01em}
+.tile .top img{width:62px;height:62px;border-radius:50%;background:#fff3}
+.tile .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
+.tile .nm{font-size:12px;color:var(--muted);margin-top:-2px}
+.tile .purse{font-family:var(--display);font-weight:800;font-size:30px;line-height:1}
+.tile .purse small{font-family:var(--body);font-size:11px;font-weight:600;color:var(--muted);margin-left:5px;text-transform:none}
+.tile .kv{display:flex;justify-content:space-between;font-size:12.5px;border-top:1px solid var(--line);padding-top:7px}
+.tile .str b{font-size:13px}
+.tile .why{font-size:12.5px;min-height:56px}.tile .why .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:3px}
+.tile .go{margin-top:auto;font-weight:700;font-size:13px}
+.league{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:34px;margin-top:54px}
+.row{display:grid;grid-template-columns:44px 1fr 62px;gap:10px;align-items:center;margin:9px 0;font-size:13px;text-decoration:none}
+.row .bar{height:14px;background:#0000000d}.row .bar i{background:var(--c)}
+.mk{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mk b{font-family:var(--display);font-size:17px;text-transform:uppercase}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(2,1fr)}.intro,.league{grid-template-columns:1fr}}
+</style></head><body>
+<main class="wrap">
+<div class="intro"><div><div class="kicker">Auction · Goa · 16 December 2026</div><h1>Who needs what, before the hammer drops.</h1></div>
+<div><p>Ten squads, a pool of 282 players, and a limit of 25 players and 8 overseas per team. Pick a team to see how strong it is, which roles it is short in, and who it should chase — and how much it can afford to pay.</p><div class="when" id="when"></div></div></div>
+<div class="tiles" id="tiles"></div>
+<div class="league">
+<div><h3>Money left</h3><p class="small mut" style="margin:6px 0 12px">Purse remaining going into the auction.</p><div id="purse"></div></div>
+<div><h3>Squad strength</h3><p class="small mut" style="margin:6px 0 12px">Forecast output of each team's best XI.</p><div id="strength"></div></div>
+<div><h3>Where the market will be hot</h3><p class="small mut" style="margin:6px 0 4px">Roles that several teams are thin or missing in.</p><div id="market"></div></div>
+</div>
+</main>
+<script src="assets/data.js"></script><script src="assets/common.js"></script>
+<script>
+masthead('teams');footer();
+const days=Math.ceil((new Date('2026-12-16T11:00:00+05:30')-new Date())/864e5);
+$('#when').textContent=days>1?`${days} days to go`:days===1?'Tomorrow':days===0?'Auction day':'Auction held';
+const style=t=>`--c:${t.colour};--on:${t.ink};--acc:${t.accent}`;
+const ord=n=>n+(['th','st','nd','rd'][(n%100>>3^1&&n%10<4)?n%10:0]||'th');
+$('#tiles').innerHTML=T.map(t=>`<a class="tile" style="${style(t)}" href="team.html?t=${t.short}">
+<div class="top"><div class="code">${t.short}</div><img src="${t.logo}" alt=""></div>
+<div class="body"><div class="nm">${t.name}</div>
+<div class="purse">${cr(t.purse)}<small>left</small></div>
+<div class="kv"><span>Players</span><b>${t.squad} / 25</b></div><div class="kv" style="border:0;padding:0;margin-top:-4px"><span>Overseas</span><b>${t.overseas} / 8</b></div>
+<div class="str"><div class="kv" style="border:0;padding:0"><span>Strength</span><b>${ord(t.strength_rank)} of 10</b></div><div class="bar" style="margin-top:5px"><i style="width:${t.strength_pct}%"></i></div></div>
+<div class="why">${t.short_on.length?`<span class="l">Short on</span>${t.short_on.map(u=>`<span class="chip">${u}</span>`).join('')}`:`<span class="l">Short on</span><span class="mut">nothing big</span>`}</div>
+<div class="go">Open ${t.short} →</div></div></a>`).join('');
+const bars=(key,fmt)=>{const s=T.slice().sort((a,b)=>b[key]-a[key]),mx=s[0][key];return s.map(t=>`<a class="row" style="${style(t)}" href="team.html?t=${t.short}">${logo(t,34)}<div class="bar"><i style="width:${t[key]/mx*100}%"></i></div><b class="num">${fmt(t[key])}</b></a>`).join('')};
+$('#purse').innerHTML=bars('purse',v=>cr(v).replace(' Cr','')+' Cr');
+$('#strength').innerHTML=bars('xi_value',v=>Math.round(v));
+const hot=A.role_units.map(u=>({u,teams:T.filter(t=>['Thin','Missing'].includes(t.roles[u].label)).map(t=>t.short)})).sort((a,b)=>b.teams.length-a.teams.length);
+$('#market').innerHTML=hot.slice(0,5).map(h=>`<div class="mk"><b>${h.u}</b><div><b style="font-family:var(--body);font-size:13px;text-transform:none">${h.teams.length} teams</b> <span class="mut">${h.teams.join(', ')||'—'}</span></div></div>`).join('');
+</script></body></html>

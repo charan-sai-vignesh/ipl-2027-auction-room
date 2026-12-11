@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Player pool — Charan's IPL 2027 Auction Room</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.top{padding:36px 0 18px}.top h1{font-size:clamp(40px,6vw,76px);font-weight:800}.top p{max-width:640px;color:#3b362d;margin:10px 0 0}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.f input,.f select{background:var(--card);border:2px solid var(--ink);padding:8px 11px;font-size:13px;border-radius:0}
+.fit{display:inline-flex;align-items:center;gap:4px;margin:0 8px 3px 0;font-size:12px;font-weight:700}.fit i{width:11px;height:11px;border-radius:50%;background:var(--c);display:inline-block}
+</style></head><body>
+<main class="wrap"><div class="top"><div class="kicker">282 players · base prices from the auction list</div><h1>The player pool</h1><p>Everyone going under the hammer. "Best fit" shows the teams that gain the most from each player. Players with no IPL or T20I history in our data can't be scored, so they are hidden by default — switch the filter to see them.</p></div>
+<div class="f"><input id="q" placeholder="Search a player"><select id="role"><option value="">Every role</option><option>Batter</option><option>Wicketkeeper</option><option>All-Rounder</option><option>Bowler</option></select><select id="os"><option value="">Indian and overseas</option><option value="1">Overseas</option><option value="0">Indian</option></select><select id="cap"><option value="">Capped and uncapped</option><option value="1">Capped</option><option value="0">Uncapped</option></select><select id="rt"><option value="1">Players we can score</option><option value="">Everyone</option></select><select id="so"><option value="impact">Best forecast first</option><option value="lot">Auction order</option><option value="base">Highest base price</option></select></div>
+<div class="scroll" style="max-height:none"><table><thead><tr><th>Set / lot</th><th>Player</th><th>Role</th><th>Country</th><th class="r">Base</th><th class="r">Forecast</th><th>Track record</th><th>Best fit</th><th class="r">Likely price</th></tr></thead><tbody id="b"></tbody></table></div></main>
+<script src="assets/data.js"></script><script src="assets/common.js"></script>
+<script>
+masthead('pool');footer();
+const pool=A.players.filter(p=>p.key.startsWith('pool:')).map(p=>({...p,unit:p.unit==='Bowler'?'Pace bowler':p.unit}));
+const rec=p=>{const a=[];if(p.sr!=null&&p.bat_imp!==0&&p.role!=='Bowler')a.push(`bats at SR ${p.sr.toFixed(0)}, ${p.bnd.toFixed(0)}% boundaries`);if(p.econ!=null&&p.role!=='Batter'&&p.role!=='Wicketkeeper')a.push(`bowls at ${p.econ.toFixed(1)} an over, ${p.dot.toFixed(0)}% dots`);return a.join('; ')||'<span class="mut">no data</span>'};
+function draw(){
+ const q=$('#q').value.toLowerCase(),role=$('#role').value,os=$('#os').value,cp=$('#cap').value,rt=$('#rt').value,so=$('#so').value;
+ const r=pool.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!role||p.role===role)&&(os===''||(+p.overseas)==os)&&(cp===''||(+p.capped)==cp)&&(!rt||p.rated));
+ r.sort((a,b)=>so==='lot'?a.lot-b.lot:so==='base'?b.base-a.base||b.impact-a.impact:(b.rated-a.rated)||b.impact-a.impact);
+ $('#b').innerHTML=r.slice(0,400).map(p=>`<tr><td class="mut num">${p.set} / ${p.lot}</td><td><b>${esc(p.name)}</b>${p.capped?'':' <span class="chip soft">uncapped</span>'}${p.rated&&p.conf==='low'?' <span class="chip amber">small sample</span>':''}</td><td>${p.role}<div class="small mut">${p.unit}</div></td><td>${p.nat}${p.overseas?' <span class="chip soft">overseas</span>':''}</td><td class="r num">${cr(p.base)}</td><td class="r num ${p.impact>=0?'pos':'neg'}"><b>${p.rated?sg(p.impact):'–'}</b></td><td class="small">${rec(p)}</td><td>${(p.best_for||[]).map(([s,v])=>{const t=TM[s];return `<span class="fit" style="--c:${t.colour}"><i></i>${s} ${sg(v)}</span>`}).join('')||'<span class="mut">—</span>'}</td><td class="r num">${p.market?cr(p.market):'–'}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">Nobody matches.</td></tr>';
+}
+['#q','#role','#os','#cap','#rt','#so'].forEach(s=>$(s).oninput=draw);draw();
+</script></body></html>

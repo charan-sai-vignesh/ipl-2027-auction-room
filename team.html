@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team — Charan's IPL 2027 Auction Room</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.hero{background:var(--c);color:var(--on)}
+.hero .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:30px;align-items:center;padding-top:34px;padding-bottom:34px}
+.hero img{width:130px;height:130px;border-radius:50%;background:#ffffff33}
+.hero h1{font-size:clamp(44px,7vw,96px);font-weight:800}
+.hero .line{font-size:17px;margin-top:10px;max-width:700px;opacity:.95}
+.hero .back{font-size:12px;font-weight:700;text-decoration:none;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.nums{display:grid;grid-template-columns:repeat(2,auto);gap:10px 34px}
+.nums div{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.nums b{display:block;font-family:var(--display);font-size:40px;line-height:1;letter-spacing:0;text-transform:none;opacity:1}
+.switch{background:var(--paper);border-bottom:1px solid var(--line)}.switch .wrap{display:flex;gap:8px;padding-top:10px;padding-bottom:10px;overflow:auto}
+.switch a{opacity:.45;border-radius:50%;line-height:0;border:2px solid transparent}.switch a:hover{opacity:1}.switch a.on{opacity:1;border-color:var(--ink)}
+section{margin-top:46px}.head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}.head p{margin:0;color:var(--muted);font-size:13px;max-width:560px}
+.role{display:grid;grid-template-columns:190px 120px 1fr;gap:18px;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
+.role .n{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase}.role .n small{display:block;font-family:var(--body);font-size:11px;font-weight:500;color:var(--muted);text-transform:none}
+.lab{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border:2px solid var(--ink);display:inline-block;text-align:center;min-width:84px}
+.lab.Strong{background:var(--good);border-color:var(--good);color:#fff}.lab.Okay{background:transparent}.lab.Thin{background:#f1c75b;border-color:#c99a1f}.lab.Missing{background:var(--bad);border-color:var(--bad);color:#fff}
+.role .who{font-size:13.5px}.role .fix{font-size:12.5px;margin-top:3px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pc{background:var(--card);border:2px solid var(--ink);display:flex;flex-direction:column}
+.pc .t{background:var(--c);color:var(--on);padding:7px 14px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between}
+.pc .b{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pc .nm{font-family:var(--display);font-weight:800;font-size:30px;line-height:.95;text-transform:uppercase}
+.pc .sub{font-size:12.5px;color:var(--muted);margin-top:-6px}
+.pc .gain{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;color:var(--good)}.pc .gain small{font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted);margin-left:6px}
+.pc .swap{font-size:13px;border-left:4px solid var(--c);padding-left:10px}
+.pc .price{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:10px;gap:8px}.pc .price span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block}.pc .price b{font-family:var(--display);font-size:24px}
+.plan li{margin:6px 0;font-size:14px}.plan b{font-weight:700}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:34px}
+.st{display:inline-block;white-space:nowrap;font-size:11px;font-weight:800;padding:1px 8px;letter-spacing:.06em;text-transform:uppercase}.st.x{background:var(--ink);color:var(--paper)}.st.b{border:1px solid var(--line);color:var(--muted)}
+@media(max-width:1000px){.cards,.two{grid-template-columns:1fr}.hero .wrap{grid-template-columns:1fr}.role{grid-template-columns:1fr}}
+</style></head><body>
+<div id="page"></div>
+<script src="assets/data.js"></script><script src="assets/common.js"></script>
+<script>
+const code=new URLSearchParams(location.search).get('t')||T[0].short;
+const t=TM[code]||T[0];
+document.title=`${t.name} — Charan's IPL 2027 Auction Room`;
+document.documentElement.style.cssText=`--c:${t.colour};--on:${t.ink};--acc:${t.accent}`;
+const ord=n=>n+(['th','st','nd','rd'][(n%100>>3^1&&n%10<4)?n%10:0]||'th');
+const unitsLow=u=>u.toLowerCase();
+const starters=new Set(t.xi.map(x=>x.name));
+const mine=A.players.filter(p=>p.team===t.short).map(p=>({...p,unit:p.unit==='Bowler'?'Pace bowler':p.unit}));
+const flagged=Object.entries(t.roles).filter(([u,r])=>['Thin','Missing'].includes(r.label)).sort((a,b)=>(b[1].label==='Missing')-(a[1].label==='Missing')||(t.best_fix[b[0]]||0)-(t.best_fix[a[0]]||0));
+const strong=Object.entries(t.roles).filter(([u,r])=>r.label==='Strong').map(([u])=>unitsLow(u));
+let headline=`${ord(t.strength_rank)} strongest of the ten. `;
+if(flagged.length) headline+=`Weakest spots: ${flagged.slice(0,3).map(([u])=>unitsLow(u)).join(', ')}. `; else headline+='No glaring hole. ';
+if(strong.length) headline+=`Strong in ${strong.slice(0,2).join(' and ')}.`;
+const money=t.max_bid<3?`Only ${cr(t.purse)} left — expect one or two mid-price signings, not a splurge.`:`${cr(t.purse)} to spend, ${t.slots_free} spots open (${t.min_to_buy?`must add at least ${t.min_to_buy}`:'squad already at the 18 minimum'}), ${t.overseas_free} overseas.`;
+const picks=t.targets.slice(0,6);
+const roleRows=Object.entries(t.roles).sort((a,b)=>b[1].rank-a[1].rank).map(([u,r])=>{
+  const fix=t.targets.filter(x=>x.unit===u).sort((a,b)=>b.value-a.value)[0];
+  const names=r.names.length?r.names.map(n=>`${esc(n.name)} <span class="${n.impact>=0?'pos':'neg'}">${sg(n.impact)}</span>${n.rated?'':' <span class="chip soft">no data</span>'}`).join(' · '):'<span class="neg">nobody in the squad plays this role</span>';
+  const mx=Math.max(...T.map(x=>x.roles[u].score)),mn=Math.min(...T.map(x=>x.roles[u].score)),sp=(mx-mn)||1;
+  const pct=v=>Math.max(3,Math.min(100,(v-mn)/sp*100));
+  return `<div class="role"><div class="n">${u}<small>${r.n} in squad · best ${r.need} count</small></div><div><span class="lab ${r.label}">${r.label}</span><div class="small mut" style="margin-top:4px">${ord(r.rank)} of 10 teams</div></div>
+  <div><div class="bar" style="margin-bottom:7px"><i style="width:${pct(r.score)}%"></i><b style="left:${pct(r.league_median)}%" title="league median"></b></div><div class="who">${names}</div>${fix&&fix.value>=3?`<div class="fix">Best fix in the auction: <b>${esc(fix.name)}</b> (${sg(fix.value)} runs a season, base ${cr(fix.base)})</div>`:''}</div></div>`}).join('');
+const card=(x,i)=>`<div class="pc"><div class="t"><span>Priority ${i+1} · ${x.unit}</span><span>${x.overseas?'Overseas':'Indian'}</span></div><div class="b"><div class="nm">${esc(x.name)}</div><div class="sub">${x.nat}${x.age?' · age '+x.age:''} · ${x.capped?'capped':'uncapped'} · base ${cr(x.base)}</div>
+<div class="gain">${sg(x.value)}<small>runs a season added</small></div>
+<div class="swap">${x.displaces.length?`Takes the place of <b>${esc(x.displaces.join(' and '))}</b>, who moves to the bench.`:`Mostly cover — doesn't displace a starter, but helps when someone is injured.`}</div>
+<div class="price"><div><span>Likely price</span><b>${cr(x.market)}</b></div><div><span>Don't go past</span><b style="color:var(--bad)">${cr(x.ceiling)}</b></div></div>
+${(()=>{const p=A.players.find(q=>q.key===x.key);return `<div class="small mut">${p&&p.rated?`Based on ${p.balls} balls of IPL/T20I data${p.conf==='low'?' (small sample — treat with care)':''}.`:''}</div>`})()}</div></div>`;
+const rows=t.targets.slice(6,30).map(x=>`<tr><td><b>${esc(x.name)}</b> <span class="mut small">${x.nat}${x.overseas?' · overseas':''}</span></td><td>${x.unit}</td><td class="r num">${cr(x.base)}</td><td class="r num pos"><b>${sg(x.value)}</b></td><td>${x.displaces.length?esc(x.displaces.join(', ')):'<span class="mut">cover</span>'}</td><td class="r num">${cr(x.market)}</td><td class="r num"><b>${cr(x.ceiling)}</b></td></tr>`).join('');
+const squadRows=mine.sort((a,b)=>(starters.has(b.name)-starters.has(a.name))||b.impact-a.impact).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.overseas?' <span class="chip soft">overseas</span>':''}</td><td>${p.unit}</td><td class="r num">${p.price?cr(p.price):'–'}</td><td class="r num ${p.impact>=0?'pos':'neg'}">${p.rated?sg(p.impact):'<span class="mut">no data</span>'}</td><td>${starters.has(p.name)?'<span class="st x">In best XI</span>':'<span class="st b">Bench</span>'}</td></tr>`).join('');
+$('#page').innerHTML=`
+<div class="switch"><div class="wrap">${T.map(x=>`<a class="${x.short===t.short?'on':''}" href="team.html?t=${x.short}" title="${x.name}">${logo(x,38)}</a>`).join('')}</div></div>
+<div class="hero"><div class="wrap"><img src="${t.logo}" alt="${t.short} logo"><div><a class="back" href="index.html">← All teams</a><h1>${t.name}</h1><div class="line">${headline}</div></div>
+<div class="nums"><div>Purse left<b>${cr(t.purse)}</b></div><div>Players<b>${t.squad} / 25</b></div><div>Overseas<b>${t.overseas} / 8</b></div><div>Strength<b>${ord(t.strength_rank)}</b></div></div></div></div>
+<main class="wrap">
+<section><div class="head"><div><h2>Role check</h2></div><p>How each part of the team compares with the other nine. The bar is this team's strength in that role; the black tick is the league median. Numbers are forecast runs a season over an average player.</p></div>${roleRows}</section>
+<section><div class="head"><h2>Who to bid for</h2><p>${money} "Runs a season" is how much the player lifts this team's best XI over a 14-match season. Never pay above the red number — beyond it the team is overpaying for what he adds.</p></div><div class="cards">${picks.map(card).join('')||'<p>No one in the pool clearly improves this side.</p>'}</div>
+${rows?`<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:700">More options (${t.targets.length-6})</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>Player</th><th>Role</th><th class="r">Base</th><th class="r">Adds</th><th>Moves to bench</th><th class="r">Likely price</th><th class="r">Max</th></tr></thead><tbody>${rows}</tbody></table></div></details>`:''}</section>
+<section class="two"><div><div class="head"><h2>If it goes to plan</h2></div>${t.plan.length?`<p style="margin:0 0 6px">Spend about <b>${cr(t.plan_cost)}</b> of ${cr(t.purse)} and the best XI goes from <b>${t.xi_value.toFixed(0)}</b> to <b class="pos">${t.xi_after.toFixed(0)}</b>.</p><ol class="plan">${t.plan.map(p=>`<li><b>${esc(p.name)}</b> <span class="mut">(${p.unit}${p.overseas?', overseas':''})</span> — about ${cr(p.cost)}, adds ${sg(p.gain)}${p.displaces.length?`; ${esc(p.displaces.join(', '))} to the bench`:''}</li>`).join('')}</ol><p class="small mut">This assumes every team buys what suits it best, so no two teams get the same player. Real bidding will not be this tidy.</p>`:`<p>Once rival teams take the best fits, nothing left clears the bar of adding 3+ runs a season within budget.</p>`}</div>
+<div><div class="head"><h2>Current squad</h2></div><div class="scroll" style="max-height:480px"><table><thead><tr><th>Player</th><th>Role</th><th class="r">Price</th><th class="r">Forecast</th><th></th></tr></thead><tbody>${squadRows}</tbody></table></div></div></section>
+</main>`;
+footer();masthead('teams');
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How it works — Charan's IPL 2027 Auction Room</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.top{padding:36px 0 10px}.top h1{font-size:clamp(40px,6vw,76px);font-weight:800}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:20px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;margin:0 0 18px}.step .n{font-family:var(--display);font-weight:800;font-size:38px;line-height:.9;color:var(--acc)}
+.step p{margin:3px 0 0;color:#3b362d}
+.box{border:2px solid var(--ink);background:var(--card);padding:16px 18px;margin-top:18px}
+.box.warn{background:#fff4d6}
+table{margin:6px 0 18px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<main class="wrap"><div class="top"><div class="kicker">Method and limits</div><h1>How it works</h1></div>
+<div class="cols"><div>
+<div class="step"><div class="n">1</div><div><h3>Forecast every player</h3><p>For each player we measure, season by season, how many runs he scored or saved compared with an average player in the same stage of the innings (powerplay, middle overs, death). A wicket counts as 8 runs. A model trained on earlier seasons then predicts the next one.</p></div></div>
+<div class="step"><div class="n">2</div><div><h3>Pick each team's best XI</h3><p>For every team we choose the strongest eleven from its current squad: at most 4 overseas players, a wicketkeeper, 5–6 bowling options, and no more than three players fighting for the top-order spots.</p></div></div>
+<div class="step"><div class="n">3</div><div><h3>Test each auction player</h3><p>We add the player to the squad and re-pick the XI. The jump in strength is what he is worth to that team. The player he pushes out becomes the bench option — that is how "who is lacking" is decided. 15% of the value comes from how well he covers for an injured starter.</p></div></div>
+<div class="step"><div class="n">4</div><div><h3>Set a price</h3><p>"Likely price" comes from what teams pay similar squad players now. "Don't go past" is that same price scaled to what he adds to this particular team, held below the purse minus ₹0.3 Cr for each place the team still has to fill to reach 18 players.</p></div></div>
+</div><div id="val"></div></div>
+<div class="box warn"><h3 style="margin-bottom:8px">What this cannot tell you</h3><ul style="margin:0;padding-left:18px">
+<li>T20 results are noisy. Forecasts correlate with the following season at only about 0.2–0.3, so read rankings as a guide, not a guarantee.</li>
+<li>Only 78 of the 282 pool players have enough IPL or T20I history to be scored. Most of the rest are uncapped domestic players; they need scouting, not this model.</li>
+<li>Squad players with no data are treated as slightly below average.</li>
+<li>Prices are estimates and not predictions of the actual hammer price. Rival bids, the impact-player rule, right-to-match and injuries are not modelled.</li>
+<li>Squads, purses and the player list were read from iplt20.com on <span id="gen"></span>. Names are matched by hand to the stats data; a few players may still be mismatched.</li></ul></div>
+</main>
+<script src="assets/data.js"></script><script src="assets/common.js"></script>
+<script>
+masthead('how');footer();$('#gen').textContent=A.generated;
+const lab={'league average (predict 0)':'Assume average','last season only':'Repeat last season','recency-weighted average (shrunk)':'Weighted past average','Ridge':'Ridge regression','GradientBoosting':'Gradient boosting','Ridge + GradientBoosting blend':'Blend of both','Blend + confidence shrink':'Blend, cautious on small samples (used)'};
+$('#val').innerHTML=`<h3>Does it beat simple guesses?</h3><p class="small mut" style="margin:6px 0 4px">Forecast error on seasons the model had not seen (lower is better).</p>`+['bat','bowl'].map(k=>{const tt=A.model[k].tests;return `<h3 style="font-size:16px;margin-top:14px">${k==='bat'?'Batting':'Bowling'}</h3><table><thead><tr><th>Method</th><th class="r">2025</th><th class="r">2026</th></tr></thead><tbody>${Object.keys(tt['2026'].rmse).map(n=>`<tr><td>${lab[n]||n}</td><td class="r num">${tt['2025'].rmse[n].toFixed(2)}</td><td class="r num">${tt['2026'].rmse[n].toFixed(2)}</td></tr>`).join('')}</tbody></table>`}).join('')+`<p class="small">The chosen model is better than the simple guesses in every test, but only by a modest margin.</p>`;
+</script></body></html>

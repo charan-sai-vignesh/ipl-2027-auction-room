@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+venv/
+# raw challenge data and scraped feed snapshots are not published
+*.csv
+*.pdf
+auction_data/
+auction_out/
